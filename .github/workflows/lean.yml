@@ -12,6 +12,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+      GRAY_REV: d42fc3034bf409eab84012c73bc8de2a8235f2fc
+      GRAY_SHA256: b64d35ef8c28a4fbfae449ab2736698cfce32610eb80b840bf8c923893b2c708
 
     steps:
       - name: Checkout
@@ -25,17 +29,43 @@ jobs:
           ./elan-init -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Resolve dependencies
+      - name: Resolve dependencies and verify exact revisions
         shell: bash
         run: |
           set -euo pipefail
           lake update
+          python3 - <<'PYCODE'
+          import json, subprocess
+          from pathlib import Path
+          expected = {
+              'responsibility_os_kernel': '9b4e7d25572f3a1e114508bdf1a2d62349e83993',
+              'mathlib': '2df2f0150c275ad53cb3c90f7c98ec15a56a1a67',
+              'plausible': '160af9e8e7d4ae448f3c92edcc5b6a8522453f11',
+              'LeanSearchClient': '3591c3f664ac3719c4c86e4483e21e228707bfa2',
+              'importGraph': 'e9f31324f15ead11048b1443e62c5deaddd055d2',
+              'proofwidgets': 'b4fb2aa5290ebf61bc5f80a5375ba642f0a49192',
+              'aesop': '2f6d238744c4cb07fdc91240feaf5d4221a27931',
+              'Qq': '9312503909aa8e8bb392530145cc1677a6298574',
+              'batteries': '24241822ef9d3e7f6a3bcc53ad136e12663db8f3',
+              'Cli': '933fce7e893f65969714c60cdb4bd8376786044e',
+          }
+          actual = {p['name']: p['rev'] for p in json.loads(Path('lake-manifest.json').read_text())['packages']}
+          if actual != expected:
+              raise SystemExit(f"Dependency drift: {actual!r}")
+          for name, rev in expected.items():
+              d = Path('.lake/packages') / name
+              if subprocess.check_output(['git','rev-parse','HEAD'], cwd=d, text=True).strip() != rev:
+                  raise SystemExit(f"Checkout mismatch: {name}")
+          PYCODE
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.26.0"
+          echo "db1bc2c9de89cf8f7581c6e148d48d12a17ea17e60f82a6918385a0eaf043dcc  JPAIGuidelinesMapping.lean" | sha256sum -c -
+          echo "a01cdd8b050c5166465eecd308bf6cdc94f1bb828a38367fe8d6b272ee04e4fd  .lake/packages/responsibility_os_kernel/ResponsibilityOS.lean" | sha256sum -c -
 
-      - name: Get Mathlib cache
+      - name: Get Mathlib cache for imported modules
         shell: bash
         run: |
           set -euo pipefail
-          lake exe cache get
+          lake exe cache get Mathlib.CategoryTheory.Grothendieck Mathlib.CategoryTheory.Adjunction.Basic Mathlib.CategoryTheory.Functor.FullyFaithful Mathlib.Data.Set.Basic Mathlib.Data.Finset.Card
 
       - name: Build mapping
         shell: bash
@@ -49,11 +79,103 @@ jobs:
           set -euo pipefail
           lake env lean -DwarningAsError=true JPAIGuidelinesMapping.lean
 
+      - name: Verify pinned Gray-Zone Core unchanged
+        shell: bash
+        run: |
+          set -euo pipefail
+          gray="$(mktemp -d "$RUNNER_TEMP/gray-zone.XXXXXX")"
+          git -C "$gray" init -q
+          git -C "$gray" remote add origin https://github.com/GhostDriftTheory/beacon-gray-zone-assurance.git
+          git -C "$gray" fetch --depth=1 origin "$GRAY_REV"
+          git -C "$gray" checkout --detach FETCH_HEAD
+          test "$(git -C "$gray" rev-parse HEAD)" = "$GRAY_REV"
+          echo "$GRAY_SHA256  $gray/GrayZone/Core.lean" | sha256sum -c -
+          mkdir -p .lake/build/lib/lean/GrayZone
+          lake env lean -DwarningAsError=true --root="$gray" -o .lake/build/lib/lean/GrayZone/Core.olean "$gray/GrayZone/Core.lean"
+
       - name: Verify AISI assurance case with warnings as errors
         shell: bash
         run: |
           set -euo pipefail
-          lake env lean -DwarningAsError=true AISICompositionalAssuranceCase.lean
+          lake env lean -DwarningAsError=true -o .lake/build/lib/lean/AISICompositionalAssuranceCase.olean AISICompositionalAssuranceCase.lean
+
+      - name: Audit theorem axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          import pathlib, re, subprocess
+          names = """
+          JPAIGuidelinesMapping.no_silent_responsibility_gap
+          JPAIGuidelinesMapping.execution_has_prior_assurance
+          JPAIGuidelinesMapping.Safety.execution_is_locally_admitted
+          JPAIGuidelinesMapping.Safety.required_handoff_cannot_be_skipped
+          JPAIGuidelinesMapping.ValueChain.no_scope_expansion
+          JPAIGuidelinesMapping.History.profile_ABA_requires_revalidation
+          JPAIGuidelinesMapping.History.future_cutoff_counterexample
+          JPAIGuidelinesMapping.Examples.nonvacuous_reference_chain
+          JPAIGuidelinesMapping.Examples.operation_only_view_fails
+          GrayZone.Core.retention_iff_hits
+          GrayZone.Core.guaranteed_of_refinement
+          GrayZone.Core.lost_permit_opens_review
+          GrayZone.Core.recovered_permit_does_not_close
+          GrayZone.Core.duty_persists_along_trace
+          GrayZone.Core.different_generation_cannot_close
+          AISICompositionalAssuranceCase.composed_paths_preserve_bound_support
+          AISICompositionalAssuranceCase.execution_requires_every_stage
+          AISICompositionalAssuranceCase.unsupported_stage_cannot_execute
+          AISICompositionalAssuranceCase.inadmissible_attempt_cannot_execute
+          AISICompositionalAssuranceCase.successful_check_permits_execution
+          AISICompositionalAssuranceCase.profile_round_trip_cannot_reauthorize
+          AISICompositionalAssuranceCase.failed_revalidation_cannot_execute
+          AISICompositionalAssuranceCase.withhold_cannot_execute
+          AISICompositionalAssuranceCase.stop_persists_through_history
+          AISICompositionalAssuranceCase.executed_record_has_prior_validation
+          AISICompositionalAssuranceCase.compositional_assurance_case
+          AISICompositionalAssuranceCase.Lifecycle.pass_iff
+          AISICompositionalAssuranceCase.Lifecycle.fail_iff
+          AISICompositionalAssuranceCase.Lifecycle.hold_iff
+          AISICompositionalAssuranceCase.Lifecycle.inconsistent_iff
+          AISICompositionalAssuranceCase.Lifecycle.pass_gray_iff
+          AISICompositionalAssuranceCase.Lifecycle.fail_gray_iff
+          AISICompositionalAssuranceCase.Lifecycle.hold_gray_iff
+          AISICompositionalAssuranceCase.Lifecycle.inconsistent_gray_iff
+          AISICompositionalAssuranceCase.Lifecycle.same_summary_preserves_verdict
+          AISICompositionalAssuranceCase.Lifecycle.retained_projection_preserves_verdict
+          AISICompositionalAssuranceCase.Lifecycle.withdrawal_counterexample_blocks_pass
+          AISICompositionalAssuranceCase.Lifecycle.guarded_check_iff
+          AISICompositionalAssuranceCase.Lifecycle.guarded_laws
+          AISICompositionalAssuranceCase.Lifecycle.guarded_capture_iff
+          AISICompositionalAssuranceCase.Lifecycle.nonpass_never_executes
+          AISICompositionalAssuranceCase.Lifecycle.guarded_execution_assured
+          AISICompositionalAssuranceCase.Lifecycle.historical_pass_and_validation
+          AISICompositionalAssuranceCase.Lifecycle.guarded_history_assurance
+          AISICompositionalAssuranceCase.Lifecycle.nonpass_opens_review
+          AISICompositionalAssuranceCase.Lifecycle.no_result_no_authorized_close
+          AISICompositionalAssuranceCase.Lifecycle.recovered_gate_without_result_preserves_review
+          AISICompositionalAssuranceCase.Lifecycle.supported_disposition_closes_review
+          AISICompositionalAssuranceCase.Lifecycle.unsupported_result_trace_preserves_review
+          AISICompositionalAssuranceCase.Lifecycle.finite_verdict_regression
+          AISICompositionalAssuranceCase.Lifecycle.finite_gate_regression
+          AISICompositionalAssuranceCase.Lifecycle.guarded_toy_nonvacuous
+          """.split()
+          wrapper = pathlib.Path('.lake/AssuranceAxiomAudit.lean')
+          wrapper.write_text('import AISICompositionalAssuranceCase\n' + ''.join('#print axioms ' + n + '\n' for n in names))
+          result = subprocess.run(['lake','env','lean','-DwarningAsError=true',str(wrapper)], capture_output=True, text=True)
+          print(result.stdout, end='')
+          print(result.stderr, end='')
+          if result.returncode:
+              raise SystemExit(result.returncode)
+          found = re.findall(r"^'([^']+)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])", result.stdout, re.M)
+          if len(found) != len(names) or {n for n,_ in found} != set(names):
+              raise SystemExit("Incomplete axiom audit")
+          allowed = {'propext','Classical.choice','Quot.sound'}
+          for name, axioms in found:
+              unexpected = {a.strip() for a in axioms.split(',') if a.strip()} - allowed
+              if unexpected:
+                  raise SystemExit(f"Unexpected axioms in {name}: {unexpected}")
+          print(f"PASS: {len(found)} declarations; only standard allowed axioms.")
+          PYCODE
 
       - name: Record verification basis
         shell: bash
@@ -62,13 +184,14 @@ jobs:
           {
             echo '## Public abstract assurance verification'
             printf 'Commit: `%s`\n\n' "$GITHUB_SHA"
-            echo 'The mapping build and both warnings-as-errors source checks succeeded in this run.'
+            echo 'Mapping build, strict JP / Gray-Zone Core / AISI source checks, kernel regressions and axiom audit succeeded.'
             echo 'Scope: public formalization only; not operational safety or AISI certification.'
+            printf 'Gray-Zone revision: `%s`; source SHA-256: `%s`\n' "$GRAY_REV" "$GRAY_SHA256"
             echo
             echo '### Toolchain and source hashes'
             echo '```text'
             lake env lean --version
-            sha256sum JPAIGuidelinesMapping.lean AISICompositionalAssuranceCase.lean lakefile.toml lean-toolchain
+            sha256sum JPAIGuidelinesMapping.lean AISICompositionalAssuranceCase.lean lakefile.toml lean-toolchain .github/workflows/lean.yml
             echo '```'
             echo
             echo '### Resolved dependencies'

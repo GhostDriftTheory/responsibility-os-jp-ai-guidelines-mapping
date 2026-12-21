@@ -1,306 +1,187 @@
 # Responsibility OS × AI事業者ガイドライン
 
-[![Lean verification](https://github.com/GhostDriftTheory/responsibility-os-jp-ai-guidelines-mapping/actions/workflows/lean.yml/badge.svg)](https://github.com/GhostDriftTheory/responsibility-os-jp-ai-guidelines-mapping/actions/workflows/lean.yml)
+[![Lean verification (default branch)](https://github.com/GhostDriftTheory/responsibility-os-jp-ai-guidelines-mapping/actions/workflows/lean.yml/badge.svg)](https://github.com/GhostDriftTheory/responsibility-os-jp-ai-guidelines-mapping/actions/workflows/lean.yml)
 
-**From governance principles to evidence-bound execution across the AI value chain.**
+バッジはデフォルトブランチのCI状態です。特定の版はコミットSHAと対応する実行結果で確認してください。
 
-**Repository:** `GhostDriftTheory/responsibility-os-jp-ai-guidelines-mapping`
+**評価のための証拠を、組織をまたぐ実行判断と、実行後の再確認へつなぐ。**
 
-**Verification status:** The updated CI builds `JPAIGuidelinesMapping` with Lean 4.26.0 and separately checks **both** `JPAIGuidelinesMapping.lean` and `AISICompositionalAssuranceCase.lean` with warnings treated as errors. The `Lean verification / verify` result for the **exact commit and both source checks** is authoritative. The supplied README records an initial successful verification of the existing mapping at commit `81182a03e13d2da3a2080210db02183f2e99238f`; that result does not verify the new file. **Compilation of the addition has not been run in the preparation environment.**
+株式会社AIアシュアランスによる独立した公開参照仕様。AI事業者ガイドライン第1.2版、およびJapan AISIの公表資料における論証構造、CCAS構想、AIエージェントの観測と制御との技術的接点を扱います。
 
-## 指針への「対応表」から、実行に結び付く証拠連鎖へ
+現行のResponsibility OS KernelとJPマッピングを変更せず、既に公開したGray-Zone Assuranceの数理を**実際の定義・定理に対するLeanの接続証明**で利用します。Beacon × 有限閉包、実行結果閉包、意味保存、保証資産再利用等の関連研究は、直接接続した証明と参照する独立成果を区別します。
 
-**誰に渡っても採用根拠と利用条件を切り離さず、条件が変われば古い承認では動かさない。**
+### 本プロファイルの数理的な貢献
 
-AIの開発・提供・利用をつなぐ主体間の引渡しを、文書・証拠・利用範囲・再検証・実行記録まで結び付ける**公開抽象プロファイル**です。変更しない **Responsibility OS Kernel** の上に、日本のAI事業者ガイドラインを対象とする独立したプロファイルを構成します。
+単に記録の有無を点検するのではなく、評価目的に対して証拠が十分か、十分性が維持されているか、その証拠を実行判断に使ってよいかを、同じ保証の連鎖として扱います。
 
-中核は `no_silent_responsibility_gap`。**局所的な適合条件を満たす実装に対し、実行より前の再検証、主体間の連続性、全段階の利用範囲、当時の証拠区別、保持と継続評価を、任意の有限履歴について結び付ける合成定理**です。単なる原則名の置換でも、具体的な製品プロトコルの公開でもありません。
+- **目標に相対的な証拠の十分性と保持条件**：Beacon × 有限閉包の公開研究 [R2] を基礎とし、Gray-Zoneの支持意味論と必要な区別の保持条件 [R7] を直接利用。証拠不足・反証・矛盾を区別し、候補が空の場合を正常とみなさず、不要な証拠と保持すべき区別を目標に相対化します。
+- **証拠の十分性と組織間の実行判断の接続**：四値を表示するだけではなく、PASS資格を既存の採用検査と合成し、全経路の拘束・利用範囲・先行再検証に関するResponsibility OSの有限履歴定理を引き継ぎます。
+- **再許可と結果の処置の分離**：既に依拠された対象が非PASSとなった場合のレビュー義務を、実際の強化ゲートと接続。結果根拠を必要とする局所条件の下で、許可の回復だけで未解消義務が消えないことを形式化します。実行結果閉包の独立研究 [R1] に対応する設計上の境界です。
 
-**対象は選択した技術的要件の参照仕様です。ガイドライン全体への準拠、法的責任の確定・免責、AIの現実世界での安全性を証明するものではありません。非公開の検査器や制御実装が局所条件を満たすことは、別途立証する必要があります。**
+これらの貢献は、公開済みの数理を用いて評価・採用・履歴・結果処置の関係を一つの参照仕様に接続する点にあります。個々の論理・四値分類そのものの発明、他方式に対する一律の優位性、特許上の新規性を主張するものではありません。
 
-**AISIとの技術接続：** [公開アシュアランスケース（2.1節）](#aisi-assurance-case)では、組織を横断する証拠の連続性、利用範囲、実行前の再検証を、評価上の主張・成立前提・Lean定理・未検証事項に分けて提示します。追加ファイルは既存の公開定理の帰結だけを扱い、非公開の実装方法は追加しません。AISIのCCAS構想や「観測と制御」との関係は、当社による独立した技術的対応づけです。[S4][S5]
+**これは当局公式仕様・認証、ガイドライン全体への準拠、法的責任の確定、実環境の安全性を保証するものではありません。** 規範の選択的な技術的解釈とその形式的帰結です。
 
-### この配布物の確認状態
-
-| 項目 | 状態 |
-|---|---|
-| 公開内容 | 既存Leanファイルと追加の抽象的アシュアランスケース、対応表、配置設定。具体的な業務パケット形式・受領確認形式・承認更新アルゴリズムは含めない |
-| 既存マッピングの確認記録 | 提供READMEでは**成功（2026年10月5日）**と記録。`lake build JPAIGuidelinesMapping`と`lake env lean -DwarningAsError=true JPAIGuidelinesMapping.lean`の両方が成功した初回参照コミットは`81182a03e13d2da3a2080210db02183f2e99238f`。今回、既存Leanファイルは変更しない |
-| 追加アシュアランスケースの確認状態 | **本配布の作成環境ではコンパイル未実行**。更新CIの`Verify AISI assurance case with warnings as errors`で検査する。旧コミットの成功・既存ファイルだけのビルド成功を、追加ファイルの検証成功として扱わない |
-| AISI一次資料の確認範囲 | ビジョンペーパー第2.0版の4.2節（特に本文36–38ページ）と、評価観点ガイド第1.20版の3.11節（本文35–38ページ）を参照。以下の対応づけは当社の分析であり、AISIによる適合性判断ではない [S4][S5] |
-| 前版の有限モデル検査 | **本改訂の検証結果として引き継がない**。公開モデルと前提が変更されているため、前版のPython検査件数・成功を本版の証明に用いない |
-| ガイドラインの対象版 | 提供された対応表と同じ、第1.2版・2026年3月31日公表の版を対象とする [S1] |
-| 条項対応の根拠 | 提供された前版READMEの「最終版との条項番号・主体構造・表1の照合済み」という報告を引き継ぐ。**本改訂では公式最終本文の再取得・独立した逐条照合は行っていない**。脚注・細則を含む全文の逐語照合済みとも扱わない |
-
-Leanの検査、ガイドラインの解釈、非公開実装との対応は別の確認です。いずれか一つの成功で、残りまで確認済みにはなりません。
-
-## 1. 一つの保証連鎖として何を扱うか
+## 1. 保証の構造
 
 ```text
-変更しない Responsibility OS Kernel
-    │ 型付き証拠 / 重要な証拠区別 / 構造的な遡及監査
-    ▼
-Semantics      主体・範囲・証拠拘束・引渡しの意味上の観測と関係
-    │ 実装固有の型・フィールド・通信形式は指定しない
-    ▼
-局所適合条件  HandoffLaws / AdapterLaws
-    │ 各引渡しの拘束・範囲、採用検査の健全性、再検証の来歴、条件変更時の扱い
-    ▼
-公開参照ゲート・有限履歴
-    │ allow / withhold / stop、試行記録、保持、更新の交錯
-    ▼
-統合定理       過去の再検証 → 全経路の裏付け → 実行 → 当時のPolicyによる監査
-    │ 最終保持リストの一致 / 現在の支持証拠と再確認対象への分類
-    ▼
-実装適用       非公開の実装対応証明を接続する。公開定理だけで接続済みとはしない
+評価目的・適用条件・観測義務（外部で妥当性を評価）
+       ↓
+許容される世界と必要な証拠 → 4値判定（PASS / FAIL / HOLD / INCONSISTENT）
+       ↓ PASSのみが追加の採用資格
+既存の採用検査・現在性・権限・必要経路・利用範囲
+       ↓ 非停止かつ明示的なallow要求
+公開参照ゲートの許可記録 → 組織間の証拠拘束・過去の再検証
+       ↓
+運用時の条件変更・証拠撤回 → 既に依拠された対象が非PASSなら再確認義務
+       ↓
+結果・対応の根拠を伴う、その義務への正当な処置
 ```
 
-### 公開するのは意味上の条件であり、実装方法ではない
+- 現行の `no_silent_responsibility_gap` は `AdapterLaws`、`HandoffLaws` 等の局所条件を起点に、任意の有限履歴について先行再検証、全経路の拘束・利用範囲、当時のPolicyによる証拠の区別、保持と継続評価を結び付けます。
+- `Decision.executed` は**公開論理ゲートの許可・記録**を意味します。現物の操作完了や結果の保証ではありません。
+- 必要経路は外部入力であり、有限線形経路を扱います。分岐・合流を含むCCAS一般、全責任主体の発見、完全なイベント収集を証明するものではありません。
+- プロファイルの回帰A→B→Aだけでは古い承認を復活させません。実際の検査器の健全性・選定された証拠の適用可能性・正当な権限は別途立証が必要です。
 
-`C`（判断文脈）、`B`（保証に関する観測）、`U`（利用）、`A`（主体）、`S`（制御状態）、`I`（再検証入力）は任意の型です。これらの具体的なフィールドは公開ファイルにありません。`Semantics`は、ある主体がどの範囲を裏付けるか、どの文脈に証拠が拘束されるか、どの二段階が引渡し関係にあるかを表す**関数・述語のインターフェース**です。
+## 2. AI事業者ガイドラインとの対応
 
-`Interface`の検査・再検証・条件変更も引数として与える関数です。実際にどう検査し、どの情報を保持し、どう古い採用根拠を無効にするかは実装しません。`Admission`は公開する**意味上の事後条件**であって、非公開検査器の内部判定式ではありません。
+対象は2026年3月31日公表の第1.2版 [S1]。本文の下記選択箇所を2026年12月22日の研究で再照合しました。自主的な取組を促すリスクベースのガイドラインに対する技術的対応づけであり、全文・全付属資料の準拠監査ではありません。「技術的寄与」は特定の要件への部分的な手段・根拠であり、その条項を満たしたとの認定ではありません。ページは本文表記です。D/P/Uは開発者／提供者／利用者。本版の主張ID C0–C10と、ガイドライン本文の共通指針C6等は別物です。
 
-### 主体の列挙ではなく、全経路の性質を結び付ける
-
-`ValueChain.Valid`は、抽象的な引渡し関係をつないだ有限経路です。各引渡しが証拠拘束を保持し、利用範囲を拡大しないという局所条件から、全経路の拘束と範囲の性質を帰納法で導きます。実行された利用は、最後の段階だけでなく、起点と途中のすべての段階の範囲に含まれます。
-
-採用検査には、観測された主体列が、その時点で設定された主体列と一致するという局所的な健全性条件を置きます。**具体的な受領確認の構造や検査アルゴリズムは公開しません**。開発者→提供者→利用者は例であり、同一法人の複数役割、社内引渡し、多段構成、同じ主体の再登場を排除しません。必要な経路自体の妥当性は外部判断です。
-
-### 条件変更と過去の承認を区別する
-
-`AdapterLaws`は、条件変更だけでは実行可能な根拠を作らないこと、再検証後に利用可能となる根拠には当該再検証の受理があること、採用検査が現在の適用条件を満たすことを求めます。これにより、**再検証を挟まないA→B→Aの条件変更だけで実行許可が復活しない**ことを導きます。
-
-その実現方法は指定しません。後から新たに再検証した場合の旧資料・旧受領確認の扱いは、実装側が`current`と検査の健全性をどう立証するかに依存します。特定の失効方式まで公開ファイルが検査した、とは主張しません。
-
-## 2. ガイドラインとの対応表
-
-条項番号・要旨は提供された前版の対応表を基礎とし、同READMEが報告する最終版の条項番号・主体構造の照合結果を引き継いでいます。これは本改訂での独立した再照合や、全文の逐語一致の確認を意味しません。**条項の要請、公開参照仕様、局所的な前提、導かれる結論、実装外の評価を区別します。** ガイドラインがこのデータ構造や制御方式を指定するという意味ではありません。
-
-宣言名には `JPAIGuidelinesMapping.` が付きます。D/P/Uは開発者／提供者／業務でAIを利用する者です。原文の合理的範囲・リスクに応じた対応という限定を、一律の義務に置き換えません。[S1][S2]
-
-| ガイドラインの対応箇所 | 主体 | 参照元の要旨 | Responsibility OSの公開参照仕様 | Lean宣言・結論 | 意味上保持する証拠 | 外部で必要な評価 |
-|---|---|---|---|---|---|---|
-| 第3部 D-6(i)、D-7(ii) | D | 開発の事後検証・文書化 | 型付き証拠と文脈への拘束を抽象関係で表す | `ValueChain.every_stage_is_bound`、`KernelConnection.standard_evidence_keeps_operation` | 元の証拠と適用文脈 | 文書内容・網羅性・真正性、`bound`の意味付けと局所条件の立証 |
-| 第4部 P-6(i)、P-7(ii) | P | 構成・処理過程、規約等の文書化 | 現在文脈、文書文脈、参照計画の整合を確認する公開監視仕様 | `Governance.current_support_document_binding` | 文書・計画の参照と支持判定 | 説明・規約の内容、参照と実文書の結合、法的有効性 |
-| D-7(i)、P-7(i)、U-7(ii) | D→P→U | 対応状況の説明と提供文書の活用 | 主体列の一致と、実行より前の再検証を結び付ける | `Safety.required_route_is_exact`、`History.origin_is_validation_occurrence`、`execution_has_prior_assurance` | 意味上の主体経路と先行する受理済み再検証 | 実際の受領・理解、説明の十分性、経路設定、具体的検査器の健全性 |
-| D-6(ii)、P-6(ii)、U-2(i) | D/P/U | 利用範囲の情報提供と適正利用 | 各引渡しの範囲非拡大から全段階の裏付けを導く | `ValueChain.no_scope_expansion`、`Safety.execution_respects_all_scopes` | 起点・途中・実行時の範囲関係 | 許容用途の選定、現実の操作と抽象利用の対応、各引渡しの局所条件 |
-| 第2部C 6①・③、7①・⑥ | D/P/U | 検証可能性、追跡・文書の参照 | 全試行を記録し、保持と当時のPolicyによる証拠区別をつなぐ | `History.run_without_pruning`、`no_silent_responsibility_gap` | 順序・重複を含む保持記録、当時のPolicy | 実イベント収集、保持期限、永続保存、出力変換のPolicy保存 |
-| 第2部C 7③・④ | D/P/U | 責任者・責任所在の明確化 | 主体と範囲を、先行する再検証・当時の採用条件に対応付ける | `ExecutionAssurance.priorValidation`、`Safety.required_route_is_exact` | 当時の主体列・条件と再検証の位置 | 本人確認・権限・契約・法的責任の分配。識別子だけでは代替しない |
-| 第2部C 1・2、U-2(i)〔選択的な技術的寄与〕 | D/P/U | 人間中心・安全を考慮した利用 | 許可・保留・停止の公開ゲート。採用検査と意味上の条件は局所契約で接続 | `Safety.withhold_never_executes`、`History.stopped_run_stays_stopped`、`Safety.execution_is_locally_admitted` | 要求・採用判定・結果 | 検査器の健全性、人の介入手段、完全仲介、危険検知、物理的安全停止 |
-| 第2部E ①〜③ | D/P/U | リスク・目標を踏まえた設計と運用 | 条件変更だけで許可しないという実装非依存の義務を、履歴へ接続 | `Safety.reprofile_requires_revalidation`、`History.profile_ABA_requires_revalidation` | 意味上の条件変更と再検証の先後関係 | リスク分析・設計・変更承認の妥当性、変更時の局所契約を満たす実装 |
-| 第2部E ④・⑤、C 7⑤ | D/P/U | 継続評価・改善・環境変化への対応 | 文脈・文書・計画の整合と適用性チェックを用い、保持対象を分類 | `Governance.stale_evidence_requires_review`、`Governance.monitoring_preserves_occurrences` | 現在の支持証拠／再確認対象の分類 | 現在性チェックの健全性、評価基準、未観測リスク、実際の是正・改善 |
-
-P-7(ii)を一般的な技術文書化だけの条項として扱わず、構成・処理過程にはP-6(i)、規約等にはP-7(ii)を対応させる整理を維持しています。第2部Eについては、選ばれた条件を運用・評価・再検証へ接続する部分が対象です。組織のアジャイル・ガバナンス全体や、改善活動の実施までを証明したという意味ではありません。[S1][S2]
-
-<a id="aisi-assurance-case"></a>
-
-## 2.1 AISIとの技術接続｜公開アシュアランスケース
-
-**評価を受けたという事実だけで、別の主体・用途・時点での採用を無条件に許可しない。何が引き継がれ、何を再確認すべきかを、公開された前提と証明に結び付けます。**
-
-### 一次資料の論点と、本リポジトリの寄与を分ける
-
-AISIの事業実証WGビジョンペーパー第2.0版は、評価ゴールごとに証拠を用いる論証構造型アプローチを検討しています。CCASでは、組織内の階層だけでなく、組織間のトラストチェーンや責任分担も含む評価を構想しています。[S4]
-
-また、評価観点ガイド第1.20版の3.11節は、AIエージェントの観測と制御を扱い、権限、動作履歴、人の介入・停止、外部環境との相互作用を評価項目例に挙げています。[S5]
-
-**本リポジトリが提示するのは、これらの論点に関連する「証拠・利用条件・再検証・採用制御の論理的な接続」をレビューするための、限定された形式的根拠です。** AISI資料がこのデータ構造・定理・制御方式を指定しているという意味ではありません。
-
-| AISI一次資料の論点 | 本リポジトリで検討できる技術的接点 | この成果だけでは確定しないこと |
-|---|---|---|
-| 論証構造型アプローチ：評価ゴールと証拠の関係（[S4] 4.2.1–4.2.2、本文36–37ページ） | 下表の主張IDから、局所的前提・Lean定理・結論へたどれる論証構造 | 評価ゴールの十分性、規範の解釈、評価証拠そのものの内容・真正性 |
-| CCAS：階層間・組織間の評価、トラストチェーン、責任分担（[S4] 4.2.3、本文38ページ・図4-5） | 任意の有限経路における証拠拘束と範囲非拡大、実行時の主体経路との一致 | CCAS全体の実装、全階層・分岐合流のモデル化、組織の評価結果の統合、法的責任の移転や配分 |
-| AIエージェントの観測と制御（[S5] 3.11.1–3.11.2、本文35–38ページ） | 既存参照ゲートの採用・保留・停止、履歴、条件変更後の再検証 | 実エージェント接続、権限機構やイベント収集の完全性、異常検知、人の介入手段、実機の安全停止 |
-
-### 主張・前提・証明・未検証範囲を一体で示す
-
-追加ファイルは [`AISICompositionalAssuranceCase.lean`](AISICompositionalAssuranceCase.lean) です。以下の追加宣言名には `AISICompositionalAssuranceCase.` が付きます。**C0–C6は本リポジトリ独自のレビュー用IDであり、AISIの条項番号・評価番号ではありません。**
-
-| ID・レビューする主張 | 明示する主な前提 | 追加ファイルの証明根拠 | 外部で確認する事項 |
+| 対応箇所 | 関連する技術的論点 | 参照仕様・主張 | 外部で必要な確認 |
 |---|---|---|---|
-| C0：個別の証拠条件から、有限履歴全体の保証を組み立てる | `AdapterLaws`、`HandoffLaws`、初期未承認、削除基準の範囲、記録時のPolicyを保つ出力 | `compositional_assurance_case`。既存の`no_silent_responsibility_gap`の結論を維持し、不成立時の非実行と条件成立時の実行を結合 | 局所条件を満たす実装の立証、実行とモデルの対応 |
-| C1：経路をつないでも、各段階の裏付けを失わない | 接続点が一致した有効な有限経路、`HandoffLaws`、起点の証拠拘束、終点の利用範囲 | `composed_paths_preserve_bound_support`、`execution_requires_every_stage` | 主体・証拠・用途の意味付け、観測経路と実際の引渡しの対応 |
-| C2：実行記録を、それより前に受理された再検証へたどる | 局所条件、初期未承認、対象履歴中の実行記録、当時のPolicyを保つ出力 | `executed_record_has_prior_validation`。既存の実行保証と、実行前の接頭列内にある再検証の発生位置を結合 | 入力されなかった実イベント、時計、再検証処理の妥当性 |
-| C3：確認条件の不成立を、下流の実行許可にすり替えない | 検査器の健全性。段階ごとの拘束・範囲には`HandoffLaws`も必要 | `unsupported_stage_cannot_execute`、`inadmissible_attempt_cannot_execute`。明示的な保留・停止には`withhold_cannot_execute`、`stop_persists_through_history` | 不成立・欠測の検出、ゲートを迂回しない実装、人の介入と物理的停止 |
-| C4：条件を元に戻しただけでは、許可を復活させない | `AdapterLaws`の再検証来歴・条件変更時の不許可義務 | `profile_round_trip_cannot_reauthorize`、`failed_revalidation_cannot_execute` | 条件変更の観測、承認更新・失効の実装。後から再検証した際の旧資料の扱い |
-| C5：保持記録と証拠の区別を維持し、再確認対象を取り落とさない | C0の前提。特に削除基準と当時のPolicyの保存 | `compositional_assurance_case`の`HistoryAssurance`部分：保持リスト一致、過去の実行保証、排他的・網羅的な監視分類、件数保存、現在文脈・文書・計画の整合 | 永続保存、改ざん耐性、監視用`current`・`check`の健全性、是正の実施 |
-| C6：止めるだけでなく、確認が成立した利用を許可する | 非停止、明示的な`allow`要求、実際の採用検査が`true` | `successful_check_permits_execution`、`compositional_assurance_case`の肯定側 | 任意の実装が正常要求を受理すること、可用性・生存性・検査器の完全性 |
+| D-6(i)、D-7(ii) pp.30–31 | 開発の事後検証・文書化 | 証拠拘束、当時の識別性（C0/C1/C2） | 開発記録、内容・真正性 |
+| P-6(i)、P-7(ii) pp.38–39 | 構成・処理過程、規約等の文書化 | 文書参照と現在性（C5） | 文書の内容・説明・法的妥当性 |
+| D-7(i)、P-7(i)、U-7(ii) pp.31,39,41 | 情報提供と提供文書の利用 | 必要経路と先行再検証（C1/C2） | 実際の受領・理解、契約、主体同定 |
+| D-6(ii)、P-6(ii)、U-2(i) pp.31,38–40 | 利用範囲・適正利用 | 範囲非拡大・現在の採用条件（C1/C3/C7） | 用途の適否、現物の操作対応 |
+| D-2(ii),(iii) p.30 | 開発側のガードレール・適切な利用 | 非PASS時の非許可、停止要求の別扱い（C3/C7） | 実際のガードレールと有効性 |
+| P-2(i),(ii) pp.37–38 | 提供側の制御、利用条件、環境・目的に応じた評価 | 現在性・条件変更・四値採用（C3/C4/C7/C8） | 精度・性能・危険検知・実装適用 |
+| C6①・③ pp.19–20、C7①・⑥ pp.21–22 | 記録、検証、説明資料、追跡 | 証拠の区別・保持・過去の採用根拠（C0/C2/C5/C8） | 適切な収集・保存・開示 |
+| C6④ p.20 | 必要な説明・情報を明確にする | 目標から必要な証拠を定める考え方（補助、C7/C8） | 説明の十分性と理解、目標選択 |
+| C7③・④ pp.21–22 | 責任者・責任所在 | 必要主体列・根拠と作用範囲（C1/C2） | 本人確認、権限、契約、法的責任配分 |
+| C1・C2、特にC2① p.16、E①–③ pp.27–28 | リスクを踏まえた設計・運用・制御 | 局所契約、条件変更と再検証（C3/C4/C7） | リスク評価、人の介入、完全仲介 |
+| C7⑤ p.22、E④・⑤ pp.27–28 | 継続評価、環境変化・改善 | 撤回と再確認、未解消義務（C5/C8/C9/C10） | 実際の評価・是正・結果処置 |
 
-C1は、既存の`ValueChain.valid_append`、`every_stage_is_bound`、`use_supported_at_every_handoff`の合成です。C2は、既存の`execution_has_prior_assurance`と`History.origin_is_validation_occurrence`を組み合わせます。C0は、既存の主定理から得る`HistoryAssurance`をそのまま保持します。**履歴全体が保証済みであるという結論を、新たな入力前提に置き換えてはいません。**
+## 3. Japan AISI（J-AISI）との技術接続
 
-C3の「不成立」は、形式モデルでその条件が成り立たないことを指します。実装の証明書が未提出であることを自動的に検知して停止する、という意味ではありません。C6も、`Admission`が成立すれば必ず具体的な検査器が`true`を返すとは証明していません。これらの区別は、評価者が形式証明の範囲を実運用へ過大に広げないために必要です。
+ビジョンペーパー2.0のCCAS（Compositional Conformity Assessment Schemata）は将来の構想・論証の枠組みであり、評価観点ガイドの観点・評価例とは区別します。本仕様は、それぞれに対する独立した技術的対応づけです。
 
-正常な実行と非空の証拠Policyが両立することは、**既存の**`Examples.nonvacuous_reference_chain`を参照します。今回、最小モデルを拡張せず、新しい業務例・複数主体の具体実装・実データPoCは追加していません。主体数、業種、用途は一般定理の型・前提の範囲にとどまり、特定の例に固定しません。
-
-### 評価者が最初に確認する箇所
-
-まず、C0の定理の引数で、実装側に残された証明義務を確認します。次に、C1・C2で、その局所条件から主体横断の裏付けと実行前の再検証がどう導かれるかを確認します。C3・C4・C6では不成立側と肯定側を区別し、C5と本READMEの6節で証拠の保存・現在性・実装対応の限界を確認できます。証明検査の再実行手順は7節にまとめています。
-
-**公開範囲は既存の抽象インターフェースと定理の帰結に限定します。** 追加ファイルは新しい`structure`・`def`・具体的なアダプタを定義せず、`JPAIGuidelinesMapping.lean`、`Examples.toy`、Kernel、コールドチェーンPoCを変更しません。定理の結合とその説明は新たに公開される内容ですが、非公開のパケット形式、検査アルゴリズム、承認更新・失効方式を持ち込みません。
-
-本ケースは株式会社AIアシュアランスによる独立した提案です。AISIとの公式連携・共同研究・認定・認証、CCASへの適合またはCCAS全体の形式化を示しません。公開範囲の抑制自体を、特許・営業秘密上の安全性の保証とも扱いません。今回の追加は、AI事業者ガイドラインの既存対応表に対する独立した逐条再照合を行ったものではありません。
-
-## 3. 主定理の正確な意味
-
-### `no_silent_responsibility_gap`
-
-未承認の制御状態・空の試行履歴から開始し、`attempt / revalidate / reprofile / prune`を任意の有限回数・順序で実行します。主な前提は、**局所的な適合条件、初期状態での根拠の未承認、中間削除基準が最終監査時刻以下であること、保持された実行記録の当時のPolicyを監査ビューが保存すること**です。
-
-その下で`HistoryAssurance`として導く結論は、次の通りです。
-
-1. **保持対象の履歴が失われない。** 中間削除を一切行わない参照実行と、最終保持リストが完全に一致します。順序と同じ記録の重複回数も対象です。
-2. **実行より前の再検証までたどれる。** 各実行記録には、その記録が作られた操作位置と、それより前の受理済み再検証が存在します。当時の採用条件において、主体列、現在適用性、設定範囲、有限経路が結び付きます。未来の再検証を過去の実行根拠にする結論ではありません。
-3. **起点と全段階の裏付けがつながる。** 局所的な引渡し条件から、実行対象の全段階での範囲内性と、文脈への証拠拘束を導きます。最終Profileへの読み替えではなく、記録時のPolicyで証拠区別を扱います。
-4. **継続評価から記録を落とさない。** 保持対象を支持証拠と再確認対象へ排他的・網羅的に分類し、件数を保存します。支持証拠には現在文脈・文書・参照計画の整合と各チェックの成功が伴い、不成立は再確認対象になります。
-
-`ExecutionAssurance`は一件の実行に対応する**結論**です。入力データに「全記録が正しい」という証明を持たせているのではありません。`History.record_has_production`、`History.run_available_origin`、`History.origin_is_validation_occurrence`が、記録の生成位置と先行する再検証を、実際に扱った論理的なコマンド列から導きます。非公開の制御状態そのものを公開記録に丸ごと保存する仕様でもありません。
-
-### 抽象化によって変わった検証境界
-
-この公開版は、**非公開実装が局所契約を満たすなら、組み合わせた有限履歴全体について何が成立するか**を示します。具体的な判定器・受領確認検査・承認更新方式まで公開して検証するモデルとは、検証対象の粒度が異なります。
-
-`HandoffLaws`は一段の拘束保存と範囲非拡大、`AdapterLaws`は検査の健全性・再検証の来歴・条件変更時の不許可と文脈反映を求めます。これらは引数として渡す局所条件であり、無条件に導入した公理ではありません。**実装側の条件が未立証なら、公開定理だけを根拠に当該実装を検証済みとは呼べません。** 逆に、すべての出力記録が保証済みであることや、履歴全体の結論そのものを前提にはしていません。
-
-### 全データの開示・可逆変換を必須条件にしない
-
-主定理の出力側の前提は`ResponsibilityOS.PreservesPolicy`です。選択された重要な証拠区別が保存されればよく、全データの公開・全情報の可逆変換を必須にはしません。Policyを満たす限定的な監査ビューも対象になります。
-
-`no_silent_responsibility_gap_recoverable`は往復則を十分条件とする版、`Transparency.composed_exports_preserve_policy`は二段階の可逆なビューを十分条件として扱う補助定理です。これらは秘密保持・匿名化・法令適合性を保証するものではありません。
-
-## 4. 最小の存在証人と抽象的な帰結
-
-`Examples.toy`を残す目的は、**局所条件を満たすモデルが存在し、実行された記録が実際に保持され、非空の証拠Policyとも両立すること**だけです。本番実装や推奨プロトコルのひな型ではありません。
-
-文脈・根拠・利用・主体・再検証入力をそれぞれ一要素の型にし、制御状態だけを二値にした退化的な例です。三役割の具体的経路、用途の判定分岐、再検証入力の判定式、受領確認・世代・失効方式の具体例は含めません。空経路を使うこの存在証人から、実際の主体間引渡しの正しさを主張しません。主体横断の経路・範囲・不成立時の帰結は、本文の一般定理で扱います。
-
-`Examples.view_laws`と`Examples.toy_laws`は、この最小モデルが局所条件を満たすことを示す証明項です。`Examples.nonvacuous_reference_chain`は、主定理の結論、**同じ実行列の保持履歴に存在する実行済み記録**、Kernelの非空`tracePolicy`を組み合わせます。全件保留・空のPolicy・実行記録を含まない監査だけを成功例にはしません。
-
-| 例・性質 | ソースに記述した結論 | 宣言 |
+| 公表資料の論点 | 本版の技術的寄与・対応主張 | 実証・評価が別途必要な事項 |
 |---|---|---|
-| 最小モデルの局所条件と実行 | 未承認状態から再検証を経て実行され、その記録が保持される | `Examples.toy_laws`、`Examples.minimal_execution`、`Examples.retained_execution`、`Examples.nonvacuous_reference_chain` |
-| 必要な主体列との不一致・不正な経路 | 局所条件を満たす検査器の下では実行されない | `Safety.required_handoff_cannot_be_skipped`、`Safety.invalid_chain_never_executes` |
-| 範囲の拡大・実行対象の範囲 | 拡大する一段は引渡し条件を満たさず、実行された利用は全段階の範囲内にある | `ValueChain.scope_widening_is_not_handoff`、`Safety.execution_respects_all_scopes` |
-| 条件変更・再検証不成立 | 条件変更だけでは許可されず、不成立の再検証後も許可されない | `Safety.reprofile_requires_revalidation`、`Safety.failed_revalidation_closes_gate` |
-| 重要な責任証拠を落とす出力 | 非空Policyが要求する区別を失う | `Examples.operation_only_view_fails` |
-| 未来の基準時刻による削除 | 後から保持対象を取り戻せない反例 | `History.future_cutoff_counterexample` |
+| ビジョンペーパー2.0 §4.2.1 pp.35–36：評価目標に応じた証拠、変化と評価負担 [S2] | 支持意味論による十分性・保持（C7/C8）、既依拠対象の再確認（C9/C10）。保証資産再利用の経済性は独立研究 [R5] | 評価目標の妥当性、必要証拠の抽出、実費・評価精度 |
+| §4.2.2 pp.36–37：柔軟な論証構造 [S2] | 主張・前提・定理・外部評価を分離し、判定と義務の根拠を明示（C0–C10） | 具体的な論証の妥当性、当局・第三者の承認 |
+| §4.2.3 p.38 / 図4-5：CCAS、組織・階層・価値連鎖 [S2] | 有限経路における証拠拘束、利用範囲の非拡大、全段の採用条件と先行再検証（C0–C2） | 経路・主体の網羅性、分岐・合流、組織間契約、CCAS一般や国際相互承認 |
+| 評価観点ガイド1.20 §3.4 pp.22–23：高リスク・目的外の利用 [S3] | 明示した用務・利用範囲と現在性を拘束し、非PASSを許可しない（C1/C3/C4/C7） | 高リスク用途の特定、利用目的の妥当性、実際の予防・緩和 |
+| §3.11.1 pp.35–36：AIエージェントの内部観測・制御 [S3] | 観測された履歴の証拠拘束、先行再検証、現在の採用資格、論理停止（C0/C2/C3/C7/C8） | 内部状態・履歴の観測精度、適切な記録項目、異常検知、介入と停止の実効性 |
+| §3.11.2 pp.37–38：外部ツール等の観測・制御 [S3] | 必要経路の採用・範囲拘束と非許可、依拠後の再確認・根拠を伴う結果処置（C1/C3/C7/C9/C10） | 実際のツール権限、完全仲介、外部操作・結果の観測、実機の安全停止 |
+| §4.1–4.2 pp.39–42：評価主体、範囲・時期、継続的評価 [S3] | 局所契約と有限履歴、条件変更・先行再検証・未解消レビュー（C0/C2/C4/C5/C8–C10） | 評価主体の独立性・能力、評価計画、実際の監視・履歴同期 |
+| §5.1.4 pp.44–45：Verification / Validation [S3] | モデル内の性質をLeanでVerificationし、適用・証拠・権限・実環境との対応を別の立証事項にする（C0–C10） | 現実の要求に対するValidation、評価の十分性、実運用安全 |
+| データ品質マネジメントガイドブック（補助参照）[S4] | 限定された意味保存の独立研究 [R4] | 実データ全体の品質・偏りを保証しない |
 
-最小モデル以外の行は、元から存在する抽象定理・反例への参照です。具体的な業務用チェッカーや失効方式を例として再公開しません。既存の`JPAIGuidelinesMapping.lean`について、提供READMEはGitHub Actionsのビルドとwarning-as-errorによる厳格検査の成功を記録しています。この確認記録は追加ファイルの検証結果には流用しません。前版のPython有限テストは、本改訂の検証結果としては用いません。
+特に§3.11の観測・制御について、本版は観測すべき対象の網羅性や内部思考の収集を要求・証明するものではありません。非PASSは参照ゲートで許可されないことを意味し、それ自体が停止命令の発行や実機の停止を意味するわけでもありません。記録、権限、許可、実行結果は異なる対象として評価します。
 
-## 5. EU版との関係と公開範囲
+## 4. 主張・前提・形式証明
 
-元のEU版の公開要素である、許可・保留・停止、文脈／文書／計画の参照、保持期限、証拠区別の保存、監視時の分類、削除なしの参照実行との履歴比較を基礎としています。EU版のリポジトリもKernelも変更しません。
+### 4.1 既存のC0–C6（定義と定理を維持）
 
-日本版で追加するのは、**局所契約から、主体横断の全経路と実行より前の再検証を結び付ける抽象的な定理**です。追加の数学的な仕様・関係は公開されますが、具体的な業務パケットの構造、受領確認のフィールド、承認の更新・失効アルゴリズム、専用チェッカー、非公開の制御状態の内部は公開対象に含めません。単にLeanの`private`や`opaque`を付け、実装本文を同じ配布物に残す方法は採りません。
+旧JPの `JPAIGuidelinesMapping.lean` は一切変更せず、`AISICompositionalAssuranceCase.lean` の既存の11定理も維持しています。以下の定理名は `AISICompositionalAssuranceCase.` 内。JP本体の定理も引き続き使用します。
 
-日本のガイドラインにEU法の保存期間・適合性評価制度を持ち込みません。二つの制度の完全な同値性を主張するものでもありません。広島AIプロセスは第2部Dとの関連として参照できますが、全項目をこのファイルで重複形式化したとは主張しません。Responsibility OSの対象領域を、選択した条項・産業・用途へ限定しません。
+| 主張 | 主要定理 | 必要な主な前提・限界 |
+|---|---|---|
+| C0 有限履歴の合成保証 | `compositional_assurance_case` | AdapterLaws、HandoffLaws、初期未承認、保持基準、当時のPolicyを保存する出力 |
+| C1 全経路での根拠拘束と範囲 | `composed_paths_preserve_bound_support`、`execution_requires_every_stage` | 正しい経路と局所的な引渡し条件 |
+| C2 実行記録の前に再検証 | `executed_record_has_prior_validation` | 実履歴がモデルに与えられ、受理とPolicyが正しく対応 |
+| C3 不成立時に許可しない | `unsupported_stage_cannot_execute`、`inadmissible_attempt_cannot_execute`、`withhold_cannot_execute`、`stop_persists_through_history` | 検査器健全性、モデルを迂回しない実装。停止は論理的 |
+| C4 条件変更・再検証失敗 | `profile_round_trip_cannot_reauthorize`、`failed_revalidation_cannot_execute` | 条件変更の観測、再検証の来歴の妥当性 |
+| C5 保持・監視・再確認 | `compositional_assurance_case` のHistoryAssurance | 削除基準、監視計画の現在性・内容。保持＝収集完全性ではない |
+| C6 条件付き正常許可 | `successful_check_permits_execution` | 非停止、allow、実際の検査がtrue。検査の完全性は仮定しない |
 
-## 6. 実装と保証の境界
+### 4.2 追加C7–C10：4値・証拠保持・再確認の直接形式接続
 
-**意味付けと実装対応。** `bound`、`scope`、`current`、主体経路等が、実際の要求・文書・利用を適切に表すことは外部で立証します。局所契約に「証明済み」というラベルを付けるだけでは足りません。公平性・プライバシー・セキュリティ等の具体的な評価手法を、この公開版がすべて実装したわけでもありません。
+追加宣言は `AISICompositionalAssuranceCase.Lifecycle.`。実際の [GrayZone.Core](https://github.com/GhostDriftTheory/beacon-gray-zone-assurance/blob/d42fc3034bf409eab84012c73bc8de2a8235f2fc/GrayZone/Core.lean) を固定し、ソース無変更でLean 4.26.0の環境にて検証します。
 
-**真正性と完全仲介。** 人・文書・評価結果・経路の観測とモデルを真正に結合する必要があります。実際の実行がゲートを迂回しないこと、操作と抽象利用の対応、論理停止と安全な実機状態の接続は、実装側の検証事項です。カテゴリのfaithfulnessを自動ログ収集や物理的安全性と同一視せず、一意因子分解を実行リプレイとも呼びません。
+| 主張 | Lean宣言 | 何を導くか・前提 |
+|---|---|---|
+| C7 4値から採用へ | `pass_gray_iff`、`fail_gray_iff`、`hold_gray_iff`、`inconsistent_gray_iff`、`guarded_execution_assured`、`guarded_capture_iff` | 同じ状態・対象の正確な支持射影（ExactProjection）と旧採用検査の健全性から、許可時の非空なGray-Zone保証と旧Admissionを同時に導く |
+| C8 必要な証拠区別と歴史上の保証 | `same_summary_preserves_verdict`、`retained_projection_preserves_verdict`、`withdrawal_counterexample_blocks_pass`、`historical_pass_and_validation`、`guarded_history_assurance` | 実際のGray-Zone保持条件で4値を保存。過去の許可・先行再検証・当時の射影のPASSを同じ履歴の接頭列から導き、強化局所契約の下で旧有限履歴定理を適用。当時の世界に対する意味論的保証には、その時点のExactProjectionが必要 |
+| C9 許可を失った場合のレビュー | `nonpass_opens_review` | 既に依拠された対象の判定が非PASSなら、実際の強化参照ゲートの非許可を介して実際のGray-Zoneレビュー義務が発生 |
+| C10 再許可と結果処置を区別 | `no_result_no_authorized_close`、`recovered_gate_without_result_preserves_review`、`unsupported_result_trace_preserves_review`、`supported_disposition_closes_review` | 正当な処置が結果根拠を必要とする局所条件（ResultCloseLaw）を明示し、結果根拠がなければ再許可でも過去の未解消義務を消さない。必要な根拠と正当性があり、新規義務がなければ処置できる |
 
-**履歴・保存・時間。** 証明の対象は、与えられた有限コマンド列と、この参照モデルが生成した履歴です。入力されなかった実イベントを補完しません。コマンド列での再検証来歴を扱いますが、特定の台帳構造や無期限保存を指定しません。保持期限・時刻・永続保存・改ざん耐性は別途必要です。中間削除基準が最終監査時刻以下という前提は、明示した反例が示すとおり重要です。
+**四つの判定は区別する。** 互換世界の支持射影に対して、PASSは非空かつ全候補が条件成立、FAILは非空かつ全候補が不成立、HOLDは成立・不成立が混在、INCONSISTENTは許容候補なし。空集合の全称命題をPASSと扱いません。
 
-**削除履歴に依存しない参照制御。** このモデルでは検査・更新は抽象制御状態と入力に依存し、削除される公開試行履歴を参照しません。実装がその履歴を用いて実行可否を変更する場合は、追加の対応証明が必要です。全システムの分岐・合流や無限実行の生存性までを証明していません。
+`guarded` は公開論理ゲートの旧checkとPASS資格を論理積で結ぶだけの参照定義です。旧 `AdapterLaws.check_sound` の実際の条件から強化後の局所契約を証明し直しています。PASS単独では採用せず、既存の現在性・利用範囲・必要経路・権限等を引き続き要求します。旧定理が保証する抽象ゲートの許可記録は二値的で、**旧Recordに四値が別フィールドとして永続保存されるわけではありません**。監査に必要な四値・根拠の保持や検証可能な射影の実装は外部条件です。旧監視計画の current/check が現在の四値PASSと対応することも、実装側で別途立証する必要があります。
 
-**現在の支持証拠と過去の価値。** 再確認対象には、当時は正当に実行されたが現在は再利用できない記録、適切に保留・停止した記録も含まれます。再確認対象であることは、過去の違反・事故の認定ではありません。`MonitoringPlan.current`による現在性の判定自体は外部検査であり、肯定・否定結果の組込みと分類を公開モデルが扱います。
+`ExactProjection` は肯定・否定の両方について候補世界との対応を求めます。世界モデルの適切性や実データの完全性はその定理の外にあります。保持定理は明示した目標・証拠条件に相対的で、任意の将来条件への保存とは異なります。過去のPASS判定を導く定理も、その時点の世界モデルや射影の正確さまで立証するわけではありません。
 
-これらは本公開プロファイルの境界であり、Responsibility OS全体の適用範囲や実装可能性を限定するものではありません。公開範囲を抑える設計は、特許・公知性・営業秘密についての法的な保証を意味しません。
+`reviewEvent` はキー（scope・generation）に割り当てられた対象の実際の強化ゲートを許可述語に利用します。過去の依拠、キーと操作の対応、結果根拠、処置権限、履歴同期は外部から与える条件。結果があったことを許可から推定しません。`ResultCloseLaw` は正当な処置に結果・対応根拠が必要という条件であり、その根拠の収集器・真正性・法的効果を定義しません。JP command履歴とGray review履歴の完全同期は証明していません。
 
-## 7. 配置と検証
+### 4.3 他の公開数理との関係（独立成果の参照）
 
-公開リポジトリは **`GhostDriftTheory/responsibility-os-jp-ai-guidelines-mapping`** です。
+| 公開成果 | 本版に対する意義 | 接続状態 |
+|---|---|---|
+| [R1] Responsibility OS Foundations / CrossAssurance | 記録された閉包の根拠、実行結果保証、閉包なしの義務消滅防止 | 独立した形式結果。本版のResultCloseLawのモデル上の境界と実装上の結果閉包は区別 |
+| [R2] Beacon × Finite Closure Foundations | 保証目標に必要な区別、有限実現可能性、支持意味論、証拠撤回 | 独立した形式結果。有限化の必要十分条件や核は本版に重複実装しない |
+| [R7] Gray-Zone Assurance | 四値支持意味論、目標に対する保持、依拠後のレビュー義務 | 固定コミットのCoreを無変更で直接importし、C7–C10を証明 |
+| [R3] CoffeeBench × Gray-Zone | 整数閾値モデルにおける二値採用と四値の数学的接続 | 本版は共通のGrayZone.Coreを直接使用。CoffeeBench実装そのものとの同値性は未証明 |
+| [R4] Ontology Assurance | 限定されたOWL断片での入力意味保存、型付きゲート | 独立した形式結果。自然言語・全データの真実性は対象外 |
+| [R5] Finite Closure Economics | 認定済み保証資産の利用時適用条件と再利用負担の研究 | 独立した形式結果。費用・性能改善の一般保証ではない |
+| [R6] HAAC Verifiable AI Assurance Framework | 個別主体の許可を共同許可と同一視しない | 独立した成果。JP版の有限経路との同値性や全CCASグラフの保証は主張しない |
 
-```text
-JPAIGuidelinesMapping.lean              # 既存の抽象仕様・主定理・最小モデル：変更しない
-AISICompositionalAssuranceCase.lean    # 新規：既存定理を用いた公開アシュアランスケース
-README.md                             # 更新：AISI接続、論証表、前提と検証範囲
-lakefile.toml                         # 変更しない：既存の固定依存・ビルド対象
-lean-toolchain                        # 変更しない：Lean 4.26.0
-.github/workflows/lean.yml             # 更新：両Leanソースの検査と検証対象の記録
-```
+最近の基礎研究はLean 4.19.0系で、旧JPの4.26.0のKernelと同名モジュールの衝突があるため一括importしません。独立したGrayZone.Coreだけを4.26.0ではじめから型検査し、上記の直接接続に利用しました。公開数理の重複・フォーク・非公開実施方法の展開は避けています。
 
-**今回の更新は3ファイルだけです。** `README.md`と`.github/workflows/lean.yml`を置き換え、`AISICompositionalAssuranceCase.lean`をリポジトリ直下へ追加します。既存の`JPAIGuidelinesMapping.lean`、`lakefile.toml`、`lean-toolchain`はそのまま使います。追加ファイルも含めた3件を同じコミットへ反映してください。配布ZIPは更新用の3ファイルだけを含み、単独で初回環境を構成する一式ではありません。
+## 5. 検証・再現
 
-EU版、Kernel、コールドチェーンPoCは変更しません。旧版ソースや非公開のバックアップを、この更新用配布物や公開リポジトリへ追加する必要もありません。
+### 公開前の検証記録（2026年12月22日）
 
-| 依存 | 固定値 |
+公開前レビューではREADMEのみを改訂し、Leanソース・CI定義は下記SHA-256で検証済み候補とバイト単位で一致することを確認しました。以下は公開前に得られたローカル検証の記録であり、GitHub Actions上の検証結果とは区別します。
+
+- 10月版の公開検証：[commit 8aa2063](https://github.com/GhostDriftTheory/responsibility-os-jp-ai-guidelines-mapping/tree/8aa2063b55920e05ffc9efe7ad5767a49a957d7e) / [CI run 38111386786](https://github.com/GhostDriftTheory/responsibility-os-jp-ai-guidelines-mapping/actions/runs/38111386786) は成功記録。この記録は10月版固有のものであり、12月版の検証結果とは区別します。
+- 公開前のローカル実行結果：Lean 4.26.0（d8204c9fd894f91bbb2cdfec5912ec8196fd8562）、固定Kernelとmathlibの下で、既存JPのビルド・厳格ソース検査、無変更GrayZone.Coreの厳格検査、更新AISIソースの厳格検査に成功。ソース警告をエラーとして扱います。依存Kernelの通常ビルドには既存lint警告があり、依存まで警告ゼロとは主張しません。
+- 追加：26件の命名定理（回帰定理3件を含む）と17件の個別例。旧11定理を維持。公理監査52宣言は合格（許容標準公理のみ、sorryAx・独自公理なし）。
+- Leanのカーネル内の有限回帰：長さ0–4のBoolean列31件の4値判定を独立なallベースの判定と照合。既存の単一主体toyを使用した採用ゲート744件（31×旧採用状態2×停止2×経路適合2×要求3）。正常な許可が保持される証人、ABA回帰、空候補・混在の拒否、義務の再発優先・世代違いの処置拒否・正当な処置・再許可後の義務存続も確認。有限回帰と任意型・任意有限履歴の一般定理は別の検証です。
+- 上記の更新CIの実行スクリプト8ステップ（依存解決・SHA確認から検証サマリー生成まで）を、取得済みの正式Leanツールチェーンでローカル再実行し、すべて終了コード0を確認。公開前のローカル実行ではGitHub Actions上のcheckout/elanインストールと公開コミットの検証は対象外。
+- 補助診断（独立Python抽象モデル、CIやLean証明の代替ではない）：3候補・2証拠IDの全基底世界集合・証拠述語・live/kept集合・目標集合の組合せ65,536件で、保持前後の4値一致と必要な反例排除条件の同値を照合。レビュー・処置に関する6つの二値条件64通り中、ResultCloseLawに合致する56通りを照合。すべて成立。
+- 公開コミットについては[GitHub Actionsの検証履歴](https://github.com/GhostDriftTheory/responsibility-os-jp-ai-guidelines-mapping/actions/workflows/lean.yml)で、対象コミットの成功結果と実行サマリーを確認してください。
+
+| 固定対象 | 値 |
 |---|---|
-| Responsibility OS Kernel | `9b4e7d25572f3a1e114508bdf1a2d62349e83993` |
-| mathlib | `2df2f0150c275ad53cb3c90f7c98ec15a56a1a67` |
-| Lean toolchain | `leanprover/lean4:v4.26.0` |
+| Lean | leanprover/lean4:v4.26.0 |
+| Responsibility OS Kernel | 9b4e7d25572f3a1e114508bdf1a2d62349e83993 |
+| mathlib | 2df2f0150c275ad53cb3c90f7c98ec15a56a1a67 |
+| Gray-Zone Core | d42fc3034bf409eab84012c73bc8de2a8235f2fc |
+| 旧JPソース SHA-256 | db1bc2c9de89cf8f7581c6e148d48d12a17ea17e60f82a6918385a0eaf043dcc |
+| GrayZone/Core.lean SHA-256 | b64d35ef8c28a4fbfae449ab2736698cfce32610eb80b840bf8c923893b2c708 |
+| AISIソース SHA-256 | c04317c34ae7aebe649e4ea42a997f9fd934cbd20642c555bc74745140b0c786 |
+| CI定義 SHA-256 | f5fdb41e6e9d248fe08ebc29d506618d28a591b2b03f6ba51d21a0b726cb01d4 |
 
-Git・elanがある環境で、既存リポジトリのルートから次を実行します。
+更新CIは `lake update` の解決済み全依存SHAを検査し、必要なmathlibキャッシュを取得、旧JPをビルドして厳格にソース検査します。GrayZone.Coreの固定コミット・ソースSHA-256を照合して一時ディレクトリから無変更で型検査し、AISIソースを厳格に検査。最後に `#print axioms` によって52宣言の公理を監査し、標準公理 `propext`、`Classical.choice`、`Quot.sound` 以外を拒否します。ソースハッシュ・解決済み依存を実行サマリーに記録します。
 
-```sh
-lake update
-lake exe cache get
-lake build JPAIGuidelinesMapping
-lake env lean -DwarningAsError=true JPAIGuidelinesMapping.lean
-lake env lean -DwarningAsError=true AISICompositionalAssuranceCase.lean
-```
+10月版からの変更は `README.md`、`AISICompositionalAssuranceCase.lean`、`.github/workflows/lean.yml` の3ファイルのみ。基準コミット8aa2063b55920e05ffc9efe7ad5767a49a957d7eからファイルのパスを維持し、他のファイルは変更していません。ローカルでの再現は対象コミットを取得し、`.github/workflows/lean.yml` のステップ順に実行してください。GrayZone.Coreの取得は公開GitHubへの読み取りのみであり、同リポジトリや元カーネルを更新しません。CIでのbundleやバイナリはリポジトリに含めません。
 
-**`lake build JPAIGuidelinesMapping`だけでは、追加ファイルの検査は完了しません。** `lakefile.toml`を変更せず、最後のコマンドで追加ソースを直接検査する構成です。CIにもその独立した検査ステップを追加しています。
+## 6. 公開範囲・知財
 
-公開時は、対象コミットの`Lean verification / verify`で、次の3ステップがすべて成功していることを確認します。
+この公開物は抽象的な型、関係、判定の意味、局所契約と公開済み数理を再利用する接続定理・参照定義に限定します。接続定理と参照定義には本版で加えた内容があり、全差分が従前公知であるという意味ではありません。業務パケット、証拠の収集や受領形式、商用検査器、承認更新・失効の具体手順、認証・制御実装、実世界の秘密情報は公開しません。主体の同定・実世界の認証・法的有効性・保全・時刻・完全仲介・実機の安全停止・非公開実装との対応は外部検証です。
 
-| CIステップ | 対象 |
-|---|---|
-| `Build mapping` | 既存マッピングと固定依存のビルド |
-| `Verify source with warnings as errors` | 既存`JPAIGuidelinesMapping.lean`の厳格検査 |
-| `Verify AISI assurance case with warnings as errors` | 新規`AISICompositionalAssuranceCase.lean`の厳格検査 |
+ガイドラインC6③・D-7(ii)の考え方も踏まえ、説明・文書化と営業秘密等に配慮した公開範囲を区別します。本仕様は法令等に基づき個別に必要な説明・情報提供・開示を免除するものではありません。
 
-最後の`Record verification basis`は、全検査が成功した実行について、コミット、Leanの版、両Leanソース・設定ファイルのSHA-256と、実際に解決した依存の情報をGitHub Actionsのジョブサマリーへ記録します。これは公開抽象モデルの検査対象を特定するための記録であり、製品認証ではありません。
+既存のライセンス・権利留保を変更しません。特許出願中の技術に関する権利を留保し、本公開によって特許ライセンスを付与するものではありません。未公開の出願内容・出願番号を新たに開示しません。
 
-元のREADMEに記載された**既存マッピングの再現用基準**は次のとおりです。追加ファイルの成功実績とは区別します。
+## 7. 参照資料（固定版）
 
-| 検証項目 | 値 |
-|---|---|
-| 既存マッピングの初回成功参照コミット | `81182a03e13d2da3a2080210db02183f2e99238f` |
-| `JPAIGuidelinesMapping.lean` SHA-256 | `db1bc2c9de89cf8f7581c6e148d48d12a17ea17e60f82a6918385a0eaf043dcc` |
-| Lean | `4.26.0` |
-| Responsibility OS Kernel | `9b4e7d25572f3a1e114508bdf1a2d62349e83993` |
-| mathlib | `2df2f0150c275ad53cb3c90f7c98ec15a56a1a67` |
-
-**本更新の作成環境ではLeanコンパイラを実行できず、追加ソースのコンパイル成功は未確認です。** 検査コマンド・公開済み宣言との対応・ワークフローを整えた状態であり、旧版の成功や静的な内容確認を追加ソースの証明検査成功と表示しません。公開後は、対象コミットの上記3ステップの実行結果を正本とします。`lake-manifest.json`は`lake update`で生成される解決結果で、今回も新規のコミット対象にはしません。
-
-CI成功後も、非公開実装の局所条件の立証、現実の業務との対応、ガイドライン解釈、AISI資料との技術的対応づけまで検証済みになるわけではありません。
-
-## 8. 参照元と版の扱い
-
-[S1]: https://www.meti.go.jp/shingikai/mono_info_service/ai_shakai_jisso/20260331_report.html
-[S2]: https://www.ipa.go.jp/disc/committee/begoj9000000egny-att/20260305_009_04_00.pdf
-[S3]: https://www.ipa.go.jp/disc/committee/begoj9000000egny-att/20260305_009_11_00.pdf
-[S4]: https://aisi.go.jp/output/output_information/261006/
-[S5]: https://aisi.go.jp/output/output_information/260707/
-
-**[S1] 対象版の公表先。** 総務省・経済産業省「AI事業者ガイドライン（第1.2版）」、2026年3月31日。最終版本編の参照先として、提供READMEは[経済産業省PDF](https://www.meti.go.jp/shingikai/mono_info_service/ai_shakai_jisso/pdf/20260331_1.pdf)と[総務省PDF](https://www.soumu.go.jp/main_content/001064279.pdf)を挙げています。同READMEによる条項番号・主体構造・表1の照合報告を引き継ぎますが、この抽象化改訂で同本文を独立に再照合したとは表示しません。
-
-**[S2] 初稿の詳細対応に用いられた一次資料。** IPA公開、第9回AI事業者ガイドライン検討会・資料4「AI事業者ガイドライン（第1.2版案）本編」、2026年3月5日。変更履歴付きの案であり、最終版そのものではありません。案のページ番号を最終版に転用しません。
-
-**[S3] 補助資料。** IPA公開、同検討会・資料11「AI事業者ガイドライン活用の手引き（案）」、2026年3月5日。役割整理・活用の補助であり、本文や最終版の同一性確認の代替ではありません。
-
-**[S4] AISIとの接続に用いた一次資料。** AISI事業実証ワーキンググループ「ビジョンペーパー（第2.0版）」、2026年10月6日公表。[公表ページ][S4]／[本文PDF](https://aisi.go.jp/assets/pdf/VisionPaper_v2.0_jp.pdf)。4.2.1–4.2.2（本文36–37ページ）のエビデンス設計・論証構造型アプローチ、4.2.3（本文38ページ・図4-5）のCCASを参照。ページ番号はPDFビューアの枚数ではなく、本文に印刷された番号です。記載されているのは構想・取組み方針であり、本リポジトリに対する要求仕様・承認ではありません。
-
-**[S5] 観測と制御との接点に用いた一次資料。** AISI「AIセーフティに関する評価観点ガイド（第1.20版）」、2026年7月7日公表。[公表ページ][S5]／[本文PDF](https://aisi.go.jp/assets/pdf/ai_safety_eval_v1.20_ja.pdf)。3.11.1–3.11.2（本文35–38ページ）を参照。評価項目例と本形式モデルの対応は選択的・技術的なもので、同ガイド全体への適合判定ではありません。
-
-**技術的基盤。** 提供されたEU版Lean、日本版Lean、改訂READMEを参照し、公開範囲と証明境界を組み直しました。Kernelは[指定コミット](https://github.com/GhostDriftTheory/responsibility-os-kernel/blob/9b4e7d25572f3a1e114508bdf1a2d62349e83993/ResponsibilityOS.lean)の外部依存です。具体的な非公開実装をこの配布物へ含めていません。
+- [S1] [総務省・経済産業省 AI事業者ガイドライン第1.2版・2026年3月31日](https://www.meti.go.jp/shingikai/mono_info_service/ai_shakai_jisso/20260331_report.html)（[本文PDF](https://www.meti.go.jp/shingikai/mono_info_service/ai_shakai_jisso/pdf/20260331_1.pdf)）
+- [S2] [Japan AISI ビジョンペーパー第2.0版・2026年10月6日](https://aisi.go.jp/output/output_information/261006/)（[本文PDF](https://aisi.go.jp/assets/pdf/VisionPaper_v2.0_jp.pdf)）
+- [S3] [Japan AISI AIセーフティ評価観点ガイド第1.20版・2026年7月7日](https://aisi.go.jp/output/output_information/260707/)（[本文PDF](https://aisi.go.jp/assets/pdf/ai_safety_eval_v1.20_ja.pdf)）
+- [S4] [Japan AISI データ品質マネジメントガイドブック](https://aisi.go.jp/output/output_framework/data_quality_management_guidebook/)（第1.03版、2026年11月18日更新。補助資料）
+- [R1] [Responsibility OS Foundations](https://github.com/GhostDriftTheory/responsibility-os-foundations/tree/337a4dc686ba7be76bb34b6afe66e178e2a6cb0d)
+- [R2] [Beacon × Finite Closure Foundations](https://github.com/GhostDriftTheory/beacon-finite-closure-foundations/tree/61a87eba4c0c059c944474bbfd4c0d06c44b4a0f)
+- [R3] [CoffeeBench Assurance / Gray-Zone bridge](https://github.com/GhostDriftTheory/coffeebench-assurance/tree/668b62a42add470ae84f5495f2199ed4a5a3be2b/formal/gray_zone)
+- [R4] [Ontology Assurance](https://github.com/GhostDriftTheory/beacon-ontology-assurance/tree/173f39d4caa436e142a4fa5a87ef4791e6056d6f)
+- [R5] [Assurance Economics](https://github.com/GhostDriftTheory/beacon-finite-closure-economics/tree/a3010621baacf614f2ea6ffc1115c526f9167f40)
+- [R6] [HAAC Verifiable AI Assurance Framework](https://github.com/GhostDriftTheory/verifiable-ai-assurance-framework/tree/a20c9dc3764133f2e662f7e6fbfd2d277ade779b)
+- [R7] [Gray-Zone Assurance / GrayZone.Core](https://github.com/GhostDriftTheory/beacon-gray-zone-assurance/tree/d42fc3034bf409eab84012c73bc8de2a8235f2fc)
 
 ## English summary
 
-This is a **public abstract assurance profile**, not a compliance certificate or an implementation disclosure. Contexts, evidence-bearing observations, actors, uses, controller states and validation inputs are type parameters. Local handoff and adapter obligations are explicit theorem premises. No private packet format, receipt-checking algorithm, approval-revocation mechanism or hidden-state snapshot is published.
-
-`no_silent_responsibility_gap` derives a finite-history composition result: exact retained-history equality against a no-pruning reference run, validation provenance strictly before the captured execution, all-stage scope and binding consequences, preservation of each record's **historical** policy, and an exhaustive current-support/review partition. Policy-aware views are permitted; full recoverability is only a sufficient alternative. The headline conclusion is not assumed for every output record.
-
-The concrete checker is not verified by hiding its body. An adapter must independently discharge the declared local obligations and establish correspondence to deployment. The source retains only a deliberately degenerate existence witness: context, basis, use, actor and validation input are singleton types, and control has two states. It demonstrates satisfiable local obligations, an actually retained execution and the kernel's nonempty trace policy, not a production adapter or a concrete multi-actor protocol. **The supplied README records a successful GitHub Actions build and warnings-as-errors check of the existing `JPAIGuidelinesMapping.lean` with Lean 4.26.0. This is not a verification result for the new file.** The exact-commit CI result for both files remains authoritative; successful verification of the public formalization does not certify any undisclosed adapter implementation or establish full guideline compliance. Previous finite Python-model results are not reused as verification of this revision.
-
-The guideline crosswalk inherits the supplied README's report of final-v1.2 clause-number/actor-structure reconciliation. This abstraction revision did not independently re-fetch or reconcile the final guideline text. Formal source checking, guideline interpretation and private implementation verification remain separate.
-
-`AISICompositionalAssuranceCase.lean` adds theorem-only consequences over the existing abstract interfaces. It relates selected questions from Japan AISI’s argumentation-based conformity assessment, CCAS vision and agent observation/control guide to explicit claims, local obligations, public proofs and remaining operational checks. It introduces no concrete adapter, packet format, receipt check, revocation algorithm or expanded example. `compositional_assurance_case` retains the original finite-history conclusion and joins it with fail-closed admission and the conditional positive gate branch; it does not assume checker completeness. The earlier-validation witness comes from an actual command occurrence within the modeled prefix preceding capture. These are technical review contributions, not AISI-approved mappings or an implementation/certification of CCAS.[S4][S5]
-
-The updated workflow builds the existing mapping, directly checks both Lean sources with warnings as errors, and records the commit, source hashes and resolved dependencies. **The addition has not been compiled in this preparation environment.** Do not reuse the original mapping’s earlier green result as a successful check of this addition. No changes are required to the existing Kernel, mapping source, minimal existence witness, Lake configuration, toolchain or cold-chain PoC.
+This independent reference profile relates selected Japanese AI Guidelines and Japan AISI evaluation/argumentation topics to formalized assurance conditions. The existing Responsibility OS kernel and finite-history mapping remain unchanged. The pinned, unmodified GrayZone.Core is checked under the same Lean 4.26.0 environment and directly connected to four-way evidence judgments, logical admission, historical assurance, and scoped review obligations. Retention, projection adequacy, authority, result-supported disposition, and real-world implementation correspondence are explicit proof obligations. A logical execution record is not proof of a completed action. The mathematical contribution is the connection between goal-relative evidence sufficiency, logical admission across a finite path, and review obligations that cannot be discharged by renewed permission alone under the stated local result-disposition law. A historical PASS is a verdict on the historical projection; its semantic assurance requires adequacy of that projection at the time. This is not an official AISI specification, certification, a claim of patent novelty, or a claim of operational safety. Other published mathematical foundations are referenced independently, not claimed as direct imports.
 
 ## License
 
